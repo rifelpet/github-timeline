@@ -28,7 +28,7 @@ import (
 	"time"
 
 	"github.com/gofri/go-github-ratelimit/v2/github_ratelimit"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 )
 
 const (
@@ -228,8 +228,8 @@ func newClient() (*github.Client, error) {
 	// Only the secondary limiter: v2's combined client also fails requests
 	// during a primary rate limit, whereas run() lets go-github sleep through
 	// those.
-	rateLimiter := &http.Client{Transport: github_ratelimit.NewSecondaryLimiter(nil)}
-	opts := []github.ClientOptionsFunc{github.WithHTTPClient(rateLimiter)}
+	rateLimiter := github_ratelimit.NewSecondaryLimiter(nil)
+	opts := []github.ClientOptionsFunc{github.WithTransport(rateLimiter)}
 	if token := os.Getenv("GITHUB_TOKEN"); token != "" {
 		opts = append(opts, github.WithAuthToken(token))
 	}
